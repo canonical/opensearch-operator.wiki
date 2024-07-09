@@ -10,15 +10,30 @@ We aim to document the internal data models currently used in order to carefully
 + #### Generic:
     * Label prefix: `<app_name>:app:`
     * Content: 
-        * `admin-password`: password of the admin user of the charm - created when deploying the charm first, this is the operator user of the charm.
-        * `kibanaserver-password`: password of the kibanaserver user when being integrated with the `opensearch-dashboards` charm, this user configures the opensearch dashboards internal config files.
-        * `monitor-password`: password of the monitor user needed when integrating with COS for reporting metrics.
+        * `admin-password: str`: password of the `admin` user of the charm - created when deploying the charm first, this is the operator user of the charm. Needed to be persisted on the `internal_users.yml` file on each unit.
+        * `admin-password-hash: str`: bcrypt hash of the admin user's password, needed to be persisted on the `internal_users.yml` file on each unit.
+        * `kibanaserver-password: str`: password of the `kibanaserver` user when being integrated with the `opensearch-dashboards` charm, this user configures the opensearch dashboards internal config files.
+        * `kibanaserver-password-hash: str`: bcrypt hash of the `kibanaserver` user's password, needed to be persisted on the `internal_users.yml` file on each unit.
+        * `monitor-password: str`: password of the monitor user needed when integrating with COS for reporting metrics.
         
-
 + #### TLS:
-    Label: label1
-    Content: 
-        * `admin_password`: password of the admin user of the charm.
+    * Label prefix: `<app_name>:app:`
+    * Content: 
+        * `app-admin: Dict[str, str]`: various TLS resources used internally by the charm, notably the `admin`user above.
+            * `cert`: certificate content.
+            * `chain`: Full chain of the certificate.
+            * `ca-cert`: CA issuer certificate.
+            * `key`: private key used to issue the CSR (generated or passed through the `set-tls-private-key` action).
+            * `key-password`: private key password if passed by the user on the `set-tls-private-key` action.
+            * `csr`: CSR used to request this certificate.
+            * `subject`: set to `admin`, subject used to issue the CSR.
+            
+
++ #### On Large deployments (by consumer applications):
+    * Label prefix: `<app_name>:app:`
+    * Content: 
+        * `admin-password`: password of the `admin` user of the charm - created when deploying the charm first, this is the operator user of the charm. Needed to be persisted on the `internal_users.yml` file on each unit.
+        * `admin-password-hash`: bcrypt hash of the admin user's password, needed to be persisted on the `internal_users.yml` file on each unit.
 
 ### b. Unit level:
 + #### Generic:
