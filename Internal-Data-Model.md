@@ -7,16 +7,27 @@ We aim to document the internal data models currently used in order to carefully
 We distinguish between the different types of relations.
 
 ## 1. Peer relation:
-
-### a. Application data:
-* `security_index_initialised: bool`: whether the security index has been initialized through the opensearch securityadmin script.
-* `admin_user_initialized: bool`: indicates that the admin user has been created and set.
-* `bootstrap_contributors_count: int`: 
-* `nodes_config: List[Node]`: full list of current nodes configured by the charm. 
-* `deployment_description: DeploymentDescription`: description of the current deployment.
+### a. Application data -- `opensearch-peers`:
++ #### Generic:
+    * `security_index_initialised: bool`: whether the security index has been initialized through the opensearch securityadmin script.
+    * `admin_user_initialized: bool`: indicates that the admin user has been created and set.
+    * `bootstrap_contributors_count: int`: 
+    * `nodes_config: List[Node]`: full list of current nodes configured by the charm. 
+    * `deployment_description: DeploymentDescription`: description of the current deployment.
+    * `update-ts: int`: current time in nanoseconds since epoch (used to trigger a `peer-rel-changed` event by the leader).
++ #### On large deployments -- `opensearch-peers`:
+    * `cluster_fleet_apps: PeerClusterFleetApps`: Mapping of `full application id` and `PeerClusterApp` (full descriptor of a juju opensearch app)
++ #### Locking (rolled operations) -- `node-lock-fallback`:
+    * `unit-with-lock: str`: full name of the unit holding the lock, when peer relation is used for locking.
+    * `leader-acquired-lock-after-juju-event-id: str`: indicates the juju event id where `unit-with-lock` was set.
 
 ### b. Unit data:
-* `started: bool`: whether this unit has fully started and the node is up.  
-* `tls_configured: bool`: flag set when TLS is fully configured in a unit (the TLS secrets / certificates and keys have been set and stored on disk)
-* `bootstrap_contributor: bool`: whether a `cluster_manager` eligible node has been part of the bootstrapping process (`initial_cluster_manager`in `opensearch.yml`) 
-* `certs_exp_checked_at: str`: expiration date of the certificates (date_format `%Y-%m-%d %H:%M:%S`)
++ #### Generic -- `opensearch-peers`:
+    * `started: bool`: whether this unit has fully started and the node is up.  
+    * `tls_configured: bool`: flag set when TLS is fully configured in a unit (the TLS secrets / certificates and keys have been set and stored on disk)
+    * `bootstrap_contributor: bool`: whether a `cluster_manager` eligible node has been part of the bootstrapping process (`initial_cluster_manager`in `opensearch.yml`) 
+    * `certs_exp_checked_at: str`: expiration date of the certificates (date_format `%Y-%m-%d %H:%M:%S`)
+    * `update-ts: int`: current time in nanoseconds since epoch (used to trigger a `peer-rel-changed` event by any unit).
++ #### Locking (rolled operations) -- `node-lock-fallback`:
+    * `lock-requested: bool`: whether this unit requested the lock.
+    * `-trigger: str`: set the current juju context id to trigger a rel changed event on the leader (from a non leader unit).
