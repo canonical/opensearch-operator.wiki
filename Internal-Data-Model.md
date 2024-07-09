@@ -7,8 +7,8 @@ We aim to document the internal data models currently used in order to carefully
 We distinguish between the different types of relations.
 
 ## 1. Peer relation:
-### a. Application data -- `opensearch-peers`:
-+ #### Generic:
+### a. Application data:
++ #### Generic -- `opensearch-peers`:
     * `security_index_initialised: bool`: whether the security index has been initialized through the opensearch securityadmin script.
     * `admin_user_initialized: bool`: indicates that the admin user has been created and set.
     * `bootstrap_contributors_count: int`: 
