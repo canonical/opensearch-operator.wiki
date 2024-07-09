@@ -8,21 +8,25 @@ We aim to document the internal data models currently used in order to carefully
 ## Secrets:
 ### a. Application level:
 + #### Generic:
-    Label: 
-    Content:  
+    Label: label1
+    Content: 
+        * `admin_password`: password of the admin user of the charm.
 
 + #### TLS:
-    Label: 
-    Content:
+    Label: label1
+    Content: 
+        * `admin_password`: password of the admin user of the charm.
 
 ### b. Unit level:
 + #### Generic:
-    Label: 
-    Content:  
+    Label: label1
+    Content: 
+        * `admin_password`: password of the admin user of the charm.
 
 + #### TLS:
-    Label: 
-    Content:
+    Label: label1
+    Content: 
+        * `admin_password`: password of the admin user of the charm.
 
 ---------------------------
 
@@ -251,4 +255,11 @@ We distinguish between the different types of relations.
 
 --------------------
 
-## 3. Client relations:  
+## 3. Client relations:
+### a. Application data:
++ #### Provider:
+    * `version: str`: OpenSearch version.
+    * `index: str`: Index name requested by the client application. 
+    * `credentials: Dict[str, str] / {"username": "", "password": ""}`: user name and password created for the new established relation.
+    * `tls-ca: str`: The ca-chain to be used for https by the client. 
+    * `endpoints: List[str]` 
