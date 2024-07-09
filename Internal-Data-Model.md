@@ -4,6 +4,157 @@ This document is intended only for charm developers.
 
 We aim to document the internal data models currently used in order to carefully assess any breaking changes in future releases of the OpenSearch charm.
 
+## Models:
+```
+class App(Model):
+    """Data class representing an application."""
+
+    id: Optional[str] = None
+    short_id: Optional[str] = None
+    name: Optional[str] = None
+    model_uuid: Optional[str] = None
+
+
+class Node(Model):
+    """Data class representing a node in a cluster."""
+
+    name: str
+    roles: List[str]
+    ip: str
+    app: App
+    unit_number: int
+    temperature: Optional[str] = None
+
+
+class DeploymentType(BaseStrEnum):
+    """Nature of a sub cluster deployment."""
+
+    MAIN_ORCHESTRATOR = "main-orchestrator"
+    FAILOVER_ORCHESTRATOR = "failover-orchestrator"
+    OTHER = "other"
+
+
+class StartMode(BaseStrEnum):
+    """Mode of start of units in this deployment."""
+
+    WITH_PROVIDED_ROLES = "start-with-provided-roles"
+    WITH_GENERATED_ROLES = "start-with-generated-roles"
+
+
+class Directive(BaseStrEnum):
+    """Directive indicating what the pending actions for the current deployments are."""
+
+    NONE = "none"
+    SHOW_STATUS = "show-status"
+    WAIT_FOR_PEER_CLUSTER_RELATION = "wait-for-peer-cluster-relation"
+    INHERIT_CLUSTER_NAME = "inherit-name"
+    VALIDATE_CLUSTER_NAME = "validate-cluster-name"
+    RECONFIGURE = "reconfigure-cluster"
+
+
+class State(BaseStrEnum):
+    """State of a deployment, directly mapping to the juju statuses."""
+
+    ACTIVE = "active"
+    BLOCKED_WAITING_FOR_RELATION = "blocked-waiting-for-peer-cluster-relation"
+    BLOCKED_WRONG_RELATED_CLUSTER = "blocked-wrong-related-cluster"
+    BLOCKED_CANNOT_START_WITH_ROLES = "blocked-cannot-start-with-current-set-roles"
+    BLOCKED_CANNOT_APPLY_NEW_ROLES = "blocked-cannot-apply-new-roles"
+
+
+class DeploymentState(Model):
+    """Full state of a deployment, along with the juju status."""
+
+    value: State
+    message: str = Field(default="")
+
+
+class PeerClusterConfig(Model):
+    """Model class for the multi-clusters related config set by the user."""
+
+    cluster_name: str
+    init_hold: bool
+    roles: List[str]
+    data_temperature: Optional[str] = None
+
+
+class DeploymentDescription(Model):
+    """Model class describing the current state of a deployment / sub-cluster."""
+
+    app: App
+    config: PeerClusterConfig
+    start: StartMode
+    pending_directives: List[Directive]
+    typ: DeploymentType
+    state: DeploymentState = DeploymentState(value=State.ACTIVE)
+    promotion_time: Optional[float]
+
+
+class S3RelDataCredentials(Model):
+    """Model class for credentials passed on the PCluster relation."""
+
+    access_key: str = Field(alias="access-key")
+    secret_key: str = Field(alias="secret-key")
+
+
+class PeerClusterRelDataCredentials(Model):
+    """Model class for credentials passed on the PCluster relation."""
+
+    admin_username: str
+    admin_password: str
+    admin_password_hash: str
+    kibana_password: str
+    kibana_password_hash: str
+    monitor_password: str
+    admin_tls: Dict[str, Optional[str]]
+    s3: Optional[S3RelDataCredentials]
+
+
+class PeerClusterApp(Model):
+    """Model class for representing an application part of a large deployment."""
+
+    app: App
+    planned_units: int
+    units: List[str]
+
+
+class PeerClusterFleetApps(Model):
+    """Model class for all applications in a large deployment as a dict."""
+
+    __root__: Dict[str, PeerClusterApp]
+
+
+class PeerClusterRelData(Model):
+    """Model class for the PCluster relation data."""
+
+    cluster_name: str
+    cm_nodes: List[Node]
+    credentials: PeerClusterRelDataCredentials
+    deployment_desc: Optional[DeploymentDescription]
+
+
+class PeerClusterRelErrorData(Model):
+    """Model class for the PCluster relation data."""
+
+    cluster_name: Optional[str]
+    should_sever_relation: bool
+    should_wait: bool
+    blocked_message: str
+    deployment_desc: Optional[DeploymentDescription]
+
+
+class PeerClusterOrchestrators(Model):
+    """Model class for the PClusters registered main/failover clusters."""
+
+    _TYPES = Literal["main", "failover"]
+
+    main_rel_id: int = -1
+    main_app: Optional[App]
+    failover_rel_id: int = -1
+    failover_app: Optional[App]
+```
+------------------------
+
 We distinguish between the different types of relations.
 
 ## 1. Peer relation:
@@ -22,7 +173,9 @@ We distinguish between the different types of relations.
 + #### On large deployments:
     * Relation endpoint: `opensearch-peers`
     * Content:
+        * `orchestrators: PeerClusterOrchestrators`: List of registered orchestrators in this application. 
         * `cluster_fleet_apps: PeerClusterFleetApps`: Mapping of `full application id` and `PeerClusterApp` (full descriptor of a juju opensearch app)
+        * `cluster_fleet_apps_rels: PeerClusterApp`: (Only on the orchestrators side) - Mapping related application full names and large deployment relation id.  
 + #### Locking (rolled operations):
     * Relation endpoint: `node-lock-fallback`
     * Content:
@@ -55,3 +208,17 @@ We distinguish between the different types of relations.
         * `snap_revision: str`: current revision of the installed snap.
         * `workload_version: str`: current version of the opensearch workload. 
         * `state: UnitState`: current state of the upgraded/upgrading unit (healthy, restarting, upgrading, outdated)
+
+--------------------
+
+## 2. Large deployment relations:
+### a. Application data:
++ #### Provider:
+    * `orchestrators: PeerClusterOrchestrators`: List of orchestrators the Main/Failover provider computed and broadcasted to all related applications.
+    * `cluster_fleet_apps: PeerClusterFleetApps`: The aggregated list of all applications and their descriptions in this fleet (along with their planned units count etc..)
+    * `data: PeerClusterRelData`: Success data set by the orchestrators / providers on the relation.
+    * `error_data: PeerClusterRelErrorData`: Error data set by the orchestrators / providers on the relation.
+
++ #### Consumer: 
+    * `app: PeerClusterApp`: current detailed app to be reported to the orchestrators.
+    * `is_candidate_failover_orchestrator: bool`: whether the current application can pretend to being elected as a failover orchestrator.  
