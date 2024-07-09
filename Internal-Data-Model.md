@@ -226,7 +226,7 @@ We distinguish between the different types of relations.
         * `error_data: PeerClusterRelErrorData`: Error data set by the orchestrators / providers on the relation.
 
 + #### Consumer: 
-    * Relation endpoint: `peer-cluster-orchestrator`.
+    * Relation endpoint: `peer-cluster`.
     * Content:
         * `app: PeerClusterApp`: current detailed app to be reported to the orchestrators.
         * `is_candidate_failover_orchestrator: bool`: whether the current application can pretend to being elected as a failover orchestrator.
