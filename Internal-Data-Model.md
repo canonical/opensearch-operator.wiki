@@ -8,9 +8,12 @@ We aim to document the internal data models currently used in order to carefully
 ## Secrets:
 ### a. Application level:
 + #### Generic:
-    Label: label1
-    Content: 
-        * `admin_password`: password of the admin user of the charm.
+    * Label prefix: `<app_name>:app:`
+    * Content: 
+        * `admin-password`: password of the admin user of the charm - created when deploying the charm first, this is the operator user of the charm.
+        * `kibanaserver-password`: password of the kibanaserver user when being integrated with the `opensearch-dashboards` charm, this user configures the opensearch dashboards internal config files.
+        * `monitor-password`: password of the monitor user needed when integrating with COS for reporting metrics.
+        
 
 + #### TLS:
     Label: label1
@@ -19,7 +22,7 @@ We aim to document the internal data models currently used in order to carefully
 
 ### b. Unit level:
 + #### Generic:
-    Label: label1
+    * Label prefix: `<app_name>:app:<unit_id>:`
     Content: 
         * `admin_password`: password of the admin user of the charm.
 
@@ -265,4 +268,3 @@ We distinguish between the different types of relations.
         * `credentials: Dict[str, str] / {"username": "", "password": ""}`: user name and password created for the new established relation.
         * `tls-ca: str`: The ca-chain to be used for https by the client.
         * `endpoints: List[str]`: List of endpoints offered by the opensearch charm. 
-    * `endpoints: List[str]`
