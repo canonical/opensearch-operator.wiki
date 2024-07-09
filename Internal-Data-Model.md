@@ -4,6 +4,10 @@ This document is intended only for charm developers.
 
 We aim to document the internal data models currently used in order to carefully assess any breaking changes in future releases of the OpenSearch charm.
 
+
+## Secrets:
+
+
 ## Models:
 ```
 class App(Model):
@@ -221,4 +225,8 @@ We distinguish between the different types of relations.
 
 + #### Consumer: 
     * `app: PeerClusterApp`: current detailed app to be reported to the orchestrators.
-    * `is_candidate_failover_orchestrator: bool`: whether the current application can pretend to being elected as a failover orchestrator.  
+    * `is_candidate_failover_orchestrator: bool`: whether the current application can pretend to being elected as a failover orchestrator.
+
+--------------------
+
+## 3. Client relations:  
