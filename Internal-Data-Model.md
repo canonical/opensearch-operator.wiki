@@ -7,8 +7,22 @@ We aim to document the internal data models currently used in order to carefully
 
 ## Secrets:
 ### a. Application level:
++ #### Generic:
+    Label: 
+    Content:  
+
++ #### TLS:
+    Label: 
+    Content:
 
 ### b. Unit level:
++ #### Generic:
+    Label: 
+    Content:  
+
++ #### TLS:
+    Label: 
+    Content:
 
 ---------------------------
 
