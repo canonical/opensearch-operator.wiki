@@ -6,7 +6,11 @@ We aim to document the internal data models currently used in order to carefully
 
 
 ## Secrets:
+### a. Application level:
 
+### b. Unit level:
+
+---------------------------
 
 ## Models:
 ```
