@@ -64,7 +64,10 @@ We aim to document the internal data models currently used in order to carefully
 
 ---------------------------
 
-## Models:
+## Model:
+Complex objects stored in the relation data are modeled as Pydantic model classes.
+
+
 ```
 class App(Model):
     """Data class representing an application."""
