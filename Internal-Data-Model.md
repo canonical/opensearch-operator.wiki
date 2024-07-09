@@ -8,19 +8,15 @@ We distinguish between the different types of relations.
 
 ## 1. Peer relation:
 
-   ### + Application data:
-      ```
-     security_index_initialised: bool
-     admin_user_initialized: bool
-     bootstrap_contributors_count: int
-     nodes_config: List[Node]
-     deployment_descript
-     ```
+### Application data:
+* `security_index_initialised: bool`: whether the security index has been initialized through the opensearch securityadmin script.
+* `admin_user_initialized: bool`: indicates that the admin user has been created and set.
+* `bootstrap_contributors_count: int`: 
+* `nodes_config: List[Node]`: full list of current nodes configured by the charm. 
+* `deployment_description: DeploymentDescription`: description of the current deployment.
 
-   + Unit data:
-      ```
-      started: bool
-      tls_configured: bool
-      bootstrap_contributor: bool
-      certs_exp_checked_at: str      (date_format %Y-%m-%d %H:%M:%S)
-      ```
+### Unit data:
+* `started: bool`: whether this unit has fully started and the node is up.  
+* `tls_configured: bool`: flag set when TLS is fully configured in a unit (the TLS secrets / certificates and keys have been set and stored on disk)
+* `bootstrap_contributor: bool`: whether a `cluster_manager` eligible node has been part of the bootstrapping process (`initial_cluster_manager`in `opensearch.yml`) 
+* `certs_exp_checked_at: str`: expiration date of the certificates (date_format `%Y-%m-%d %H:%M:%S`)
