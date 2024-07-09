@@ -19,7 +19,7 @@ We aim to document the internal data models currently used in order to carefully
 + #### TLS:
     * Label prefix: `<app_name>:app:`
     * Content: 
-        * `app-admin: Dict[str, str]`: various TLS resources used internally by the charm, notably the `admin`user above.
+        * `app-admin: Dict[str, str]`: various TLS resources used internally by the charm, notably by the `admin`user above.
             * `cert`: certificate content.
             * `chain`: Full chain of the certificate.
             * `ca-cert`: CA issuer certificate.
@@ -27,6 +27,8 @@ We aim to document the internal data models currently used in order to carefully
             * `key-password`: private key password if passed by the user on the `set-tls-private-key` action.
             * `csr`: CSR used to request this certificate.
             * `subject`: set to `admin`, subject used to issue the CSR.
+            * `keystore-password-ca`: trust store password (of the CA)
+            * `keystore-password-app-admin`: key store password of the admin TLS resources (key / certificate)
             
 
 + #### On Large deployments (by consumer applications = non "main-orchestrator"):
@@ -38,15 +40,27 @@ We aim to document the internal data models currently used in order to carefully
             
 
 ### b. Unit level:
-+ #### Generic:
-    * Label prefix: `<app_name>:app:<unit_id>:`
-    Content: 
-        * `admin_password`: password of the admin user of the charm.
-
 + #### TLS:
-    Label: label1
-    Content: 
-        * `admin_password`: password of the admin user of the charm.
+    * Label prefix: `<app_name>:app:<unit_id>:`
+    * Content: 
+        * `unit-transport: Dict[str, str]`: various TLS resources used for the Transport layer / node-to-node communications (data transfer encryption).
+            * `cert`: certificate content.
+            * `chain`: Full chain of the certificate.
+            * `ca-cert`: CA issuer certificate.
+            * `key`: private key used to issue the CSR (generated or passed through the `set-tls-private-key` action).
+            * `key-password`: private key password if passed by the user on the `set-tls-private-key` action.
+            * `csr`: CSR used to request this certificate.
+            * `subject`: set to `admin`, subject used to issue the CSR.
+            * `keystore-password-unit-transport`: key store password of the Transport Layer TLS resources (key / certificate)
+        * `unit-http: Dict[str, str]`: various TLS resources used for the HTTP layer / client communications (https with the API).
+            * `cert`: certificate content.
+            * `chain`: Full chain of the certificate.
+            * `ca-cert`: CA issuer certificate.
+            * `key`: private key used to issue the CSR (generated or passed through the `set-tls-private-key` action).
+            * `key-password`: private key password if passed by the user on the `set-tls-private-key` action.
+            * `csr`: CSR used to request this certificate.
+            * `subject`: set to `admin`, subject used to issue the CSR.
+            * `keystore-password-unit-http`: key store password of the HTTP Layer TLS resources (key / certificate)
 
 ---------------------------
 
@@ -212,6 +226,8 @@ We distinguish between the different types of relations.
         * `admin_user_initialized: bool`: indicates that the admin user has been created and set.
         * `bootstrap_contributors_count: int`: count of bootstrap process contributors.
         * `deployment_description: DeploymentDescription`: description of the current deployment.
+        * `allocation-exclusions-to-delete: str`: comma-separated list of node names to be removed from the allocation exclusions (filled when the deletion of an allocation failed for some reason)
+        * `delete-voting-exclusions: bool`: whether to delete voting exclusions, if the initial attempt failed.
         * `nodes_config: List[Node]`: full list of current nodes configured by the charm. 
             * _to be deprecated - once confirmed opensearch is able to make an election with an even number of cm eligible nodes_
         * `update-ts: int`: current time in nanoseconds since epoch (used to trigger a `peer-rel-changed` event by the leader).
@@ -243,6 +259,8 @@ We distinguish between the different types of relations.
         * `bootstrap_contributor: bool`: whether a `cluster_manager` eligible node has been part of the bootstrapping process (`initial_cluster_manager`in `opensearch.yml`) 
         * `certs_exp_checked_at: str`: expiration date of the certificates (date_format `%Y-%m-%d %H:%M:%S`)
         * `update-ts: int`: current time in nanoseconds since epoch (used to trigger a `peer-rel-changed` event by any unit).
+        * `allocation-exclusions-to-delete: str`: comma-separated list of node names to be removed from the allocation exclusions (filled when the deletion of an allocation failed for some reason)
+        * `delete-voting-exclusions: bool`: whether to delete voting exclusions, if the initial attempt failed.
 + #### Locking (rolled operations):
     * Relation endpoint: `node-lock-fallback`
     * Content:
