@@ -168,10 +168,10 @@ We distinguish between the different types of relations.
     * Content:
         * `security_index_initialised: bool`: whether the security index has been initialized through the opensearch securityadmin script.
         * `admin_user_initialized: bool`: indicates that the admin user has been created and set.
-        * `bootstrap_contributors_count: int`: 
+        * `bootstrap_contributors_count: int`: count of bootstrap process contributors.
+        * `deployment_description: DeploymentDescription`: description of the current deployment.
         * `nodes_config: List[Node]`: full list of current nodes configured by the charm. 
             * _to be deprecated - once confirmed opensearch is able to make an election with an even number of cm eligible nodes_
-        * `deployment_description: DeploymentDescription`: description of the current deployment.
         * `update-ts: int`: current time in nanoseconds since epoch (used to trigger a `peer-rel-changed` event by the leader).
             * _to be deprecated in favor of the same flag in unit data_
 + #### On large deployments:
@@ -218,14 +218,18 @@ We distinguish between the different types of relations.
 ## 2. Large deployment relations:
 ### a. Application data:
 + #### Provider:
-    * `orchestrators: PeerClusterOrchestrators`: List of orchestrators the Main/Failover provider computed and broadcasted to all related applications.
-    * `cluster_fleet_apps: PeerClusterFleetApps`: The aggregated list of all applications and their descriptions in this fleet (along with their planned units count etc..)
-    * `data: PeerClusterRelData`: Success data set by the orchestrators / providers on the relation.
-    * `error_data: PeerClusterRelErrorData`: Error data set by the orchestrators / providers on the relation.
+    * Relation endpoint: `peer-cluster-orchestrator`.
+    * Content:
+        * `orchestrators: PeerClusterOrchestrators`: List of orchestrators the Main/Failover provider computed and broadcasted to all related applications.
+        * `cluster_fleet_apps: PeerClusterFleetApps`: The aggregated list of all applications and their descriptions in this fleet (along with their planned units count etc..)
+        * `data: PeerClusterRelData`: Success data set by the orchestrators / providers on the relation.
+        * `error_data: PeerClusterRelErrorData`: Error data set by the orchestrators / providers on the relation.
 
 + #### Consumer: 
-    * `app: PeerClusterApp`: current detailed app to be reported to the orchestrators.
-    * `is_candidate_failover_orchestrator: bool`: whether the current application can pretend to being elected as a failover orchestrator.
+    * Relation endpoint: `peer-cluster-orchestrator`.
+    * Content:
+        * `app: PeerClusterApp`: current detailed app to be reported to the orchestrators.
+        * `is_candidate_failover_orchestrator: bool`: whether the current application can pretend to being elected as a failover orchestrator.
 
 --------------------
 
