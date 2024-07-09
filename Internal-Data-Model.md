@@ -29,11 +29,13 @@ We aim to document the internal data models currently used in order to carefully
             * `subject`: set to `admin`, subject used to issue the CSR.
             
 
-+ #### On Large deployments (by consumer applications):
++ #### On Large deployments (by consumer applications = non "main-orchestrator"):
     * Label prefix: `<app_name>:app:`
     * Content: 
-        * `admin-password`: password of the `admin` user of the charm - created when deploying the charm first, this is the operator user of the charm. Needed to be persisted on the `internal_users.yml` file on each unit.
-        * `admin-password-hash`: bcrypt hash of the admin user's password, needed to be persisted on the `internal_users.yml` file on each unit.
+        * `s3-creds: Dict[str, str]`: S3 credentials for the backup module, retrived from the main-orchestrator related to the data-integrator.
+            * `access-key`: access key used to write in the s3 bucket.
+            * `secret-key`: secret key used to write in the s3 bucket.
+            
 
 ### b. Unit level:
 + #### Generic:
