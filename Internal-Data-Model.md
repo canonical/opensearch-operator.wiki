@@ -15,8 +15,10 @@ We distinguish between the different types of relations.
         * `admin_user_initialized: bool`: indicates that the admin user has been created and set.
         * `bootstrap_contributors_count: int`: 
         * `nodes_config: List[Node]`: full list of current nodes configured by the charm. 
+            * _to be deprecated - once confirmed opensearch is able to make an election with an even number of cm eligible nodes_
         * `deployment_description: DeploymentDescription`: description of the current deployment.
         * `update-ts: int`: current time in nanoseconds since epoch (used to trigger a `peer-rel-changed` event by the leader).
+            * _to be deprecated in favor of the same flag in unit data_
 + #### On large deployments:
     * Relation endpoint: `opensearch-peers`
     * Content:
@@ -26,6 +28,12 @@ We distinguish between the different types of relations.
     * Content:
         * `unit-with-lock: str`: full name of the unit holding the lock, when peer relation is used for locking.
         * `leader-acquired-lock-after-juju-event-id: str`: indicates the juju event id where `unit-with-lock` was set.
++ #### Upgrades:
+    * Relation endpoint: `upgrade-version-a`
+    * Content: 
+        * `versions: Dict[str, str] / {"charm": "", "workload": ""}`: descriptor of the current charm and workload (opensearch) versions.
+        * `upgrade-resumed: bool`: whether the upgrade procedure resumed after confirming the first unit to upgrade is healthy. 
+        * `-unused-timestamp-upgrade-resume-last-updated: str`: set current time to trigger a relation changed event.
 
 ### b. Unit data:
 + #### Generic:
@@ -41,3 +49,9 @@ We distinguish between the different types of relations.
     * Content:
         * `lock-requested: bool`: whether this unit requested the lock.
         * `-trigger: str`: set the current juju context id to trigger a rel changed event on the leader (from a non leader unit).
++ #### Upgrades:
+    * Relation endpoint: `upgrade-version-a`
+    * Content: 
+        * `snap_revision: str`: current revision of the installed snap.
+        * `workload_version: str`: current version of the opensearch workload. 
+        * `state: UnitState`: current state of the upgraded/upgrading unit (healthy, restarting, upgrading, outdated)
