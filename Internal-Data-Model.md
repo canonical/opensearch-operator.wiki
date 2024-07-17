@@ -27,8 +27,8 @@ We aim to document the internal data models currently used in order to carefully
             * `key-password`: private key password if passed by the user on the `set-tls-private-key` action.
             * `csr`: CSR used to request this certificate.
             * `subject`: set to `admin`, subject used to issue the CSR.
-            * `keystore-password-ca`: trust store password (of the CA)
-            * `keystore-password-app-admin`: key store password of the admin TLS resources (key / certificate)
+            * `truststore-password`: trust store password (of the CA)
+            * `keystore-password`: key store password of the admin TLS resources (key / certificate)
             
 
 + #### On Large deployments (by consumer applications = non "main-orchestrator"):
@@ -51,7 +51,7 @@ We aim to document the internal data models currently used in order to carefully
             * `key-password`: private key password if passed by the user on the `set-tls-private-key` action.
             * `csr`: CSR used to request this certificate.
             * `subject`: set to `admin`, subject used to issue the CSR.
-            * `keystore-password-unit-transport`: key store password of the Transport Layer TLS resources (key / certificate)
+            * `keystore-password`: key store password of the Transport Layer TLS resources (key / certificate)
         * `unit-http: Dict[str, str]`: various TLS resources used for the HTTP layer / client communications (https with the API).
             * `cert`: certificate content.
             * `chain`: Full chain of the certificate.
@@ -60,7 +60,7 @@ We aim to document the internal data models currently used in order to carefully
             * `key-password`: private key password if passed by the user on the `set-tls-private-key` action.
             * `csr`: CSR used to request this certificate.
             * `subject`: set to `admin`, subject used to issue the CSR.
-            * `keystore-password-unit-http`: key store password of the HTTP Layer TLS resources (key / certificate)
+            * `keystore-password`: key store password of the HTTP Layer TLS resources (key / certificate)
 
 ---------------------------
 
