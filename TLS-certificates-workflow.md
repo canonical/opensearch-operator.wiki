@@ -16,8 +16,7 @@ TLSCertificatesRequiresV3->>TLSCertificatesRequiresV3: get_provider_certificates
 TLSCertificatesRequiresV3->>TLSCertificatesRequiresV3: _load_relation_data()
 TLSCertificatesRequiresV3->>TLSCertificatesRequiresV3: ProviderCertificate(..., expiry_notification_time = calculate_expiry_notification_time)
 loop calculate_expiry_notification_time
-    TLSCertificatesRequiresV3->>TLSCertificatesRequiresV3: if provider_recommended_notification_time: return provider_recommendation_time_delta
-    TLSCertificatesRequiresV3->>TLSCertificatesRequiresV3: if requirer_recommended_notification_time: return requirer_recommendation_time_delta
+    TLSCertificatesRequiresV3->>TLSCertificatesRequiresV3: provider_recommendation_time_delta or requirer_recommendation_time_delta
 end
 TLSCertificatesRequiresV3->>TLSCertificatesRequiresV3: add/update secret(label=f"{LIBID}-{csr_in_sha256_hex}",                    expire=self._get_next_secret_expiry_time)
 TLSCertificatesRequiresV3->>TLSCertificatesRequiresV3: on.certificate_available.emit()
