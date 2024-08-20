@@ -17,5 +17,6 @@ opensearch_tls.py->>opensearch_peer_clusters.py: refresh_relation_data
 opensearch_tls.py->>opensearch_base_charm.py: on_tls_conf_set
 opensearch_base_charm.py->>opensearch_tls.py: reload_tls_certs
 opensearch_tls.py->>peer databag: delete "tls_ca_renewing" and "tls_ca_renewed"
+opensearch_base_charm.py->>opensearch_tls.py: update_requests_ca_bundle
 opensearch_base_charm.py->>opensearch_tls.py: remove_old_ca
 ```
