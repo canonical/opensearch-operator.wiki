@@ -1,5 +1,3 @@
-# Developer Documentation of Start Workflow
-
 ## Key Concepts 
 This section outlines the core concepts necessary for understanding the OpenSearch charm's deployment and operational lifecycle.
 
