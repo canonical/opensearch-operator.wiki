@@ -25,7 +25,7 @@ To maintain **HA** and prevent data loss, the charm enforces a strict rule using
 
 The OpenSearch unit start process is triggered by the **`start` Juju event**.
 
-## `_on_start` Execution Steps
+### `_on_start` Execution Steps
 
 This function manages the initial readiness and coordination checks before attempting a service start.
 
@@ -78,7 +78,7 @@ This function manages the initial readiness and coordination checks before attem
 
 
 
-## `_start_opensearch` Steps
+### `_start_opensearch` Steps
 
 This function manages the actual service start and post-startup configuration.
 
@@ -95,7 +95,7 @@ This function manages the actual service start and post-startup configuration.
 <img width="1605" height="1351" alt="image-20251126140543935" src="https://github.com/user-attachments/assets/e1a02fd9-0a11-4afa-af56-5eb39b375acf" />
 
 
-## `_post_start_init` Steps
+### `_post_start_init` Steps
 
 This function finalizes the start process and cleans up temporary states.
 
