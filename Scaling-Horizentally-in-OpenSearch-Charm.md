@@ -11,17 +11,11 @@ The scale-down process is a bit tricky since users can remove a single unit, mul
 
 ### Important
 
-Before doing any scale down operation on the cluster, it is very important to follow the checklist illustrated in the [[How to safely scale down](https://charmhub.io/opensearch/docs/h-horizontal-scaling)](https://charmhub.io/opensearch/docs/h-horizontal-scaling). This makes sure that we don't perform any scale down operation on a cluster that is not healthy.
-
-
-
-Based on the [[Charm lifecycle](https://discourse.charmhub.io/t/charm-lifecycle/5938)](https://discourse.charmhub.io/t/charm-lifecycle/5938) chart, the first event that will be received by our charm is `*-relation-broken`event. 
-
-
+Before doing any scale down operation on the cluster, it is very important to follow the checklist illustrated in the [How to safely scale down](https://charmhub.io/opensearch/docs/h-horizontal-scaling). This makes sure that we don't perform any scale down operation on a cluster that is not healthy.
 
 ### _on_peer_relation_departed
 
-Based on the [[Charm lifecycle](https://discourse.charmhub.io/t/charm-lifecycle/5938)](https://discourse.charmhub.io/t/charm-lifecycle/5938) chart, the first event that will be received by our charm is `*-relation-broken` event. This handler manages the initial coordination when a unit is leaving the peer relation.
+Based on the [Charm lifecycle](https://discourse.charmhub.io/t/charm-lifecycle/5938) chart, the first event that will be received by our charm is `*-relation-broken` event. This handler manages the initial coordination when a unit is leaving the peer relation.
 
 1. First, We return immediately if the unit is **not the leader** or if `planned_units` is **zero** (meaning the application is being removed or is the last unit).
 2. **Node Check:** Defer the event if the OpenSearch node is **not up**. `is_node_up` verifies both **TCP reachability** and a **200 OK** response to a `GET /` request.
@@ -81,4 +75,4 @@ The process starts with the `on_peer_relation_changed` event.
    - Check deployment requirements from the profiles manager. This means that we check requirements of the current profile, for example we check the values of `sysctl` kernel parameters.
    - Clean up any existing exclusions.
 
-The next steps will follow mainly the start workflow explained in [[Wiki](https://github.com/canonical/opensearch-operator/wiki/Developer-Documentation-of-Start-Workflow)](https://github.com/canonical/opensearch-operator/wiki/Developer-Documentation-of-Start-Workflow)
+The next steps will follow mainly the start workflow explained in [Wiki](https://github.com/canonical/opensearch-operator/wiki/Developer-Documentation-of-Start-Workflow)
