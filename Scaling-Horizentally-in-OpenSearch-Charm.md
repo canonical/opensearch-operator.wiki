@@ -7,7 +7,7 @@ This guide details the OpenSearch charm's design for **horizontal scaling**.
 
 ## Scaling Horizontally Down
 
-The scale-down process is a bit tricky since users can remove a single unit, multiple units, or the entire application. It also accounts for the possibility of a cold restart after unit removal.
+The scale-down process is a bit tricky since users can remove a single unit, multiple units, all units (scale-down to 0), or the entire application. It also accounts for the possibility of a cold restart after unit removal.
 
 ### Important
 
