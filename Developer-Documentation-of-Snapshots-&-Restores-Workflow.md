@@ -97,11 +97,11 @@ Implements all the necessary methods regarding the backup/restore process.
 
 It only runs on the main orchestrator. Triggered by  s3_requirer.on.credentials_changed or azure_requirer.on.storage_connection_info_changed or gcs_requirer.on.storage_connection_info_changed. 
 
-### ## **a. Ensure deployment type**
+### **a. Ensure deployment type**
 * check if deployment description exists, if not defer event until getting a deployment description.
 * If deployment description exist but not main orchestrator, raise BackupRelShouldNotExist
 
-### ** b.  Determine storage type**
+### **b.  Determine storage type**
 
 * if there is no storage type, it  returns.
 * if CONFLICT(more than one storage integrator is related) detected, the leader sets app  to Blocked with the BackupRelConflict status, then event defers and return
@@ -121,6 +121,7 @@ For all storage types, credentials are verified by reaching the provided bucket/
 If verification fails, the unit leader sets App to Blocked with the **BackupCredentialIncorrect** status.
 
 ### **e. Write to OpenSearch keystore (+ optional S3 CA)**
+
 **S3:**
 * writes s3.client.default.access_key and s3.client.default.secret_key to the keystore
 * optional CA chain: 
@@ -177,155 +178,172 @@ Triggered by:
 * s3_requirer.on.credentials_gone
 * azure_requirer.on.storage_connection_info_gone
 
-## a. Clear statuses (leader only)
+### **a. Clear statuses (leader only)**
 Clears BackupRelShouldNotExist, BackupRelDataIncomplete and BackupMisconfiguration(...) statuses.
-b.  Cleanup keystore and repository
+
+### **b.  Cleanup keystore and repository**
 Calls snapshots_manager.cleanup(type, keystore_entries, remove_repository=True) method to clean the stored keystore credentials and remove repository.
 The cleanup method does:
-remove keystore entries via cleanup_keystore() with retries.
-delete repository (only for leader) and ignore repository_missing_exception if repository is not available during cleanup.
-If cleanup fails, the leader sets BackupCredentialCleanupFailed and  defer the event.
-c.  Cleanup S3 CA (if stored)
-If S3 and S3 CA is stored, remove CA from cacerts.p12.
-d. Reload keystore and refresh relation data
-After cleanup of the credentials, perform a hot reload using self.charm.opensearch_keystore_events.reload_event.emit().  Then, trigger a peer_cluster relation changed event by calling peer_cluster_provider.refresh_relation_data(...).
+* remove keystore entries via cleanup_keystore() with retries.
+* delete repository (only for leader) and ignore repository_missing_exception if repository is not available during cleanup.
+If cleanup fails, the leader sets BackupCredentialCleanupFailed and **defer** the event.
+
+### **c.  Cleanup S3 CA (if stored)**
+If S3 and S3 CA is stored, remove CA from **cacerts.p12**.
+
+### **d. Reload keystore and refresh relation data**
+After cleanup of the credentials, perform a hot reload using **self.charm.opensearch_keystore_events.reload_event.emit()**. Then, trigger a peer_cluster relation changed event by calling peer_cluster_provider.refresh_relation_data(...).
 
 
-3. Peer-Cluster Credential Propagation Flow (Large Deployments)
+## 3. Peer-Cluster Credential Propagation Flow (Large Deployments)
 
 
 
-_on_peer_clusters_relation_changed_for_snapshots(event)
+**_on_peer_clusters_relation_changed_for_snapshots(event)**
+
 This event only runs on the requirer part of OpensearchPeerCluster.
 
-a. Ensure deployment type
-check if deployment description exists, if not defer event until getting a deployment description.
-b. Read orchestrator payload 
-The main orchestrator broadcasts credentials over peer-clusters; consumers parse the broadcast payload. Hence, when _on_peer_clusters_relation_changed is emitted, the backup credentials which are given below are retrieved by parsing the PeerCluster relation databag.
-S3 dict: access_key, secret_key, optional s3_tls_ca_chain
-Azure dict: storage_account, secret_key
-GCS dict: secret_key
-c. Conflict handling
-If more than one credential of S3/Azure/GCS is present in the payload, an error is logged and nothing is done.
-d. Apply credentials + cleanup the other backend
-If only S3 credentials are provided in the PeerCluster relation databag, the following operations are done in order:
-cleanup Azure  and GCS keystore entries
-write S3 keystore entries
-store optional S3 CA if provided
-reload keystore
-If Azure provided:
-cleanup S3 and GCS keystore entries
-remove S3 CA if peer payload does not include CA
-write Azure keystore entries
-reload keystore
-If GCS provided:
-cleanup S3 and Azure keystore entries
-remove S3 CA if peer payload does not include CA
-write GCS keystore entries
-reload keystore
+### **a. Ensure deployment type**
+It checks if deployment description exists, if not defer event until getting a deployment description.
 
-Call set_credentials_saved() method by setting the "credentials_saved" flag storing the hash of the latest credentials dict in the PeerCluster relation databag.
-Note: It is observed that keystore.reload operation is enough for CA changes to take effect, although there is no hot reload mechanism mentioned for Java truststore in the upstream documentation.
-e. No creds in payload
+### **b. Read orchestrator payload **
+The main orchestrator broadcasts credentials over peer-clusters; consumers parse the broadcast payload. Hence, when _on_peer_clusters_relation_changed is emitted, the backup credentials which are given below are retrieved by parsing the PeerCluster relation databag.
+* S3 dict: access_key, secret_key, optional s3_tls_ca_chain
+* Azure dict: storage_account, secret_key
+* GCS dict: secret_key
+
+### **c. Conflict handling**
+If more than one credential of S3/Azure/GCS is present in the payload, an error is logged and **nothing is done**.
+
+### **d. Apply credentials + cleanup the other backend**
+If only S3 credentials are provided in the PeerCluster relation databag, the following operations are done in order:
+1. cleanup Azure  and GCS keystore entries
+2. write S3 keystore entries
+3. store optional S3 CA if provided
+4. reload keystore
+
+If Azure provided:
+1. cleanup S3 and GCS keystore entries
+2. remove S3 CA if peer payload does not include CA
+3. write Azure keystore entries
+4. reload the keystore
+
+If GCS provided:
+1. cleanup S3 and Azure keystore entries
+2. remove S3 CA if peer payload does not include CA
+3. write GCS keystore entries
+4. reload keystore
+
+Call **set_credentials_saved()** method by setting the "**credentials_saved**" flag storing the hash of the latest credentials dict in the PeerCluster relation databag.
+
+**Note:** It is observed that keystore.reload operation is enough for CA changes to take effect, although there is no hot reload mechanism mentioned for Java truststore in the upstream documentation.
+
+### **e. No creds in payload**
 If none of S3, Azure or GCS credentials are provided:
-cleanup both S3 and Azure keystore keys
-remove S3 CA if stored
-reload keystorecall set_credentials_saved method by removing the "credentials_saved" flag from the PeerCluster relation databag.
-_on_peer_clusters_relation_departed_for_snapshots(event)
+* cleanup both S3 and Azure keystore keys
+* remove S3 CA if stored
+* reload keystorecall set_credentials_saved method by removing the "credentials_saved" flag from the PeerCluster relation databag.
+
+## 4. Peer-Cluster Relation Gone Flow (Large Deployments)
+
+**_on_peer_clusters_relation_departed_for_snapshots(event)**
 
 
 If the relation to the orchestrator is gone:
-If the charm believes the main orchestrator is still reachable and the relation still has units (scale-down scenario), it does not clean up.
-Otherwise:
-cleanup S3 and Azure and GCS keystore entries
-remove S3 CA if stored
-reload keystore
-5. Action Workflows
-All actions are leader-only and run through shared pre-checks.
+* If the charm believes the main orchestrator is still reachable and the relation still has units (scale-down scenario), it does not clean up.
+* Otherwise:
+> * cleanup S3 and Azure and GCS keystore entries
+> * remove S3 CA if stored
+> * reload keystore
 
-Shared pre-checks: _action_missing_pre_requisites(report_running_operations=True)
+## 5. Action Workflows
+
+All actions are **leader-only** and run through shared pre-checks.
+
+### Shared pre-checks:_action_missing_pre_requisites(report_running_operations=True)
+
 Fails early if:
-not leader -> must run on leader
-deployment not ready
-upgrade in progress
-no backend relation -> “Missing relation with an object storage integrator.”
-backend conflict
-OpenSearch not reachable and no alt_hosts
+* not leader -> must run on leader
+* deployment not ready
+* upgrade in progress
+* no backend relation -> “Missing relation with an object storage integrator.”
+* backend conflict
+* OpenSearch not reachable and no alt_hosts
 
 
 Repository readiness gate:
-If backend is NOT a peer-cluster type, it requires:
-get_storage_config() is not None
-repository created (is_repository_created())
-Cluster safety gate (if report_running_operations=True):
-health must not be:
-RED
-YELLOW_TEMP (relocating/initializing)
-UNKNOWN
+* If backend is NOT a peer-cluster type, it requires:
+> * get_storage_config() is not None
+> * repository created (is_repository_created())
+* Cluster safety gate (if report_running_operations=True):
+> * health must not be:
+> > * RED
+> > * YELLOW_TEMP (relocating/initializing)
+> > * UNKNOWN
 
 
-must not have snapshot or restore already in progress:
-is_snapshot_in_progress() uses _snapshot/_status
-is_restore_in_progress() uses _cat/recovery filtering type=snapshot and stage=open
+> * must not have snapshot or restore already in progress:
+> > * is_snapshot_in_progress() uses _snapshot/_status
+> > * is_restore_in_progress() uses _cat/recovery filtering type=snapshot and stage=open
 
 
-create-backup action: _on_create_backup_action
-Flow:
+### create-backup action: _on_create_backup_action
+**Flow:**
 prerequisites check
-set status: BackupInProgress
-determine backend type
-create_snapshot(type):
+1. set status: BackupInProgress
+2. determine backend type
+3. create_snapshot(type):
+* snapshot ID = datetime.now().strftime(OPENSEARCH_BACKUP_ID_FORMAT).lower()
+* exclude system indices: "*,-SYSTEM_INDICES..."
+* async snapshot operation: PUT /_snapshot/<repo>/<id>?wait_for_completion=false
+* Include cluster level metadata: include_global_state=True
 
 
-snapshot ID = datetime.now().strftime(OPENSEARCH_BACKUP_ID_FORMAT).lower()
-exclude system indices: "*,-SYSTEM_INDICES..."
-async snapshot operation: PUT /_snapshot/<repo>/<id>?wait_for_completion=false
-Include cluster level metadata: include_global_state=True
+5. sanity check:
+* fetch snapshot via get_snapshot(type, snapshot_id)
+* report state in action results
 
 
-sanity check:
-fetch snapshot via get_snapshot(type, snapshot_id)
-report state in action results
+6. clear status: BackupInProgress
 
 
-clear status: BackupInProgress
+**Notes: **Snapshot creation is async (wait_for_completion=false). By this way, OpenSearch returns quickly with "accepted": true. The snapshot creation continues in the background and the code performs sanity checks by getting the get_snapshot() method which checks the existence of the snapshot.
+
+### list-backups action: _on_list_backups_action
+**Flow:**
+1. prerequisites check
+2. output must be json or table
+3. list_snapshots(type):
+> * GET /_snapshot/<repo>/_all
+> * output sorted by snapshot id descending
+4. results returned in requested format
+
+### restore action: _on_restore_action
+**Flow:**
+1. prerequisites check
+2. set status: RestoreInProgress
+3. validate backup-id exists:
+> * get_snapshot(type, snapshot_id) (handles snapshot missing)
+4. close indices (so OpenSearch can restore them):
+> * call close_snapshot_indices_open_in_cluster(snapshot)
+> * determines open indices by:
+> > * fetching current cluster indices via ClusterState.indices(...)
+> > * filtering to indices in snapshot, not SYSTEM_INDICES, and currently open
+> * close the indices: POST /<index1,index2,...>/_close
+> * action fails if some indices could not be closed
 
 
-Notes: Snapshot creation is async (wait_for_completion=false). By this way, OpenSearch returns quickly with "accepted": true. The snapshot creation continues in the background and the code performs sanity checks by getting the get_snapshot() method which checks the existence of the snapshot.
-list-backups action: _on_list_backups_action
-Flow:
-prerequisites check
-output must be json or table
-list_snapshots(type):
-GET /_snapshot/<repo>/_all
-output sorted by snapshot id descending
-results returned in requested format
-restore action: _on_restore_action
-Flow:
-prerequisites check
-set status: RestoreInProgress
-validate backup-id exists:
-get_snapshot(type, snapshot_id) (handles snapshot missing)
-close indices (so OpenSearch can restore them):
-call close_snapshot_indices_open_in_cluster(snapshot)
-determines open indices by:
-fetching current cluster indices via ClusterState.indices(...)
-filtering to indices in snapshot, not SYSTEM_INDICES, and currently open
-close the indices: POST /<index1,index2,...>/_close
-action fails if some indices could not be closed
-
-
-restore snapshot:
-synchronous operation: POST /_snapshot/<repo>/<id>/_restore?wait_for_completion=true
-restore payload:
-exclude system indices: "*,-SYSTEM_INDICES..."
-do not include cluster global state
-post-restore sanity check:
-queries _cat/recovery?format=json which reflects in-progress shard recoveries 
-filters to snapshot recoveries for the repo+snapshot
-considers indices restored when restore is complete
-returns expected_indices - restored_indices as “non restored”
-if all restored:
-run health apply (wait_for_green_first=True)
-report success or success_with_warning if not GREEN within 30s
-clear status: RestoreInProgress
+5. restore snapshot:
+* synchronous operation: POST /_snapshot/<repo>/<id>/_restore?wait_for_completion=true
+* restore payload:
+> * exclude system indices: "*,-SYSTEM_INDICES..."
+> * do not include cluster global state
+6. post-restore sanity check:
+* queries _cat/recovery?format=json which reflects in-progress shard recoveries 
+* filters to snapshot recoveries for the repository and snapshot
+* considers indices restored when restore is complete
+* returns expected_indices - restored_indices as “non restored”
+7. if all restored:
+* run health apply (wait_for_green_first=True)
+* report success or success_with_warning if not GREEN within 30s
+8. clear status: RestoreInProgress
