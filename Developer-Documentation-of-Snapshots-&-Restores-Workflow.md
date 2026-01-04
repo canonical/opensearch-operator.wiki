@@ -30,16 +30,16 @@ Reads peer-cluster payload from **opensearch_peer_cm.rel_data(peek_secrets=True)
 **get_storage_config**
 
 Returns an ObjectStorageConfig for the resolved type:
-* S3: via** s3_requirer.get_s3_connection_info()** -> S3RelData.from_relation(...)
+* S3: via **s3_requirer.get_s3_connection_info()** -> S3RelData.from_relation(...)
 * AZURE: via **azure_requirer.get_azure_storage_connection_info()** -> AzureRelData.from_relation(...)
 * GCS: via **gcs_requirer.get_gcs_storage_connection_info()** -> GCSRelData.from_relation(...)
 
 For S3/AZURE/GCS PCLUSTER types:
-* returns the **credentials.<backend>** as plaintext which is embedded in peer-cluster relation payload as.
+It returns the **credentials.<backend>** as plaintext which is embedded in peer-cluster relation payload.
 
 ## Repository Names
 
-Repository names are fixed by storage type:
+Repository names are fixed by the storage type:
 * s3 / s3-pcluster -> s3-repository
 * azure / azure-pcluster -> azure-repository
 * gcs / gcs-pcluster -> gcs-repository
