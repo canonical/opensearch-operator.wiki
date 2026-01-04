@@ -98,6 +98,7 @@ Implements all the necessary methods regarding the backup/restore process.
 It only runs on the main orchestrator. Triggered by  s3_requirer.on.credentials_changed or azure_requirer.on.storage_connection_info_changed or gcs_requirer.on.storage_connection_info_changed. 
 
 ### **a. Ensure deployment type**
+
 * check if deployment description exists, if not defer event until getting a deployment description.
 * If deployment description exist but not main orchestrator, raise BackupRelShouldNotExist
 
@@ -323,10 +324,10 @@ prerequisites check
 1. set status: BackupInProgress
 2. determine backend type
 3. create_snapshot(type):
-* snapshot ID = datetime.now().strftime(OPENSEARCH_BACKUP_ID_FORMAT).lower()
-* exclude system indices: "*,-SYSTEM_INDICES..."
-* async snapshot operation: PUT /_snapshot/repo/id?wait_for_completion=false
-* Include cluster level metadata: include_global_state=True
+> * snapshot ID = datetime.now().strftime(OPENSEARCH_BACKUP_ID_FORMAT).lower()
+> * exclude system indices: "*,-SYSTEM_INDICES..."
+> * async snapshot operation: PUT /_snapshot/repo/id?wait_for_completion=false
+> * Include cluster level metadata: include_global_state=True
 
 
 5. sanity check:
@@ -337,7 +338,7 @@ prerequisites check
 6. clear status: BackupInProgress
 
 
-**Notes: The Snapshot creation is async (wait_for_completion=false). By this way, OpenSearch returns quickly with "accepted": true. The snapshot creation continues in the background and the code performs sanity checks by getting the get_snapshot() method which checks the existence of the snapshot.
+**Note:** The Snapshot creation is async (wait_for_completion=false). By this way, OpenSearch returns quickly with "accepted": true. The snapshot creation continues in the background and the code performs sanity checks by getting the get_snapshot() method which checks the existence of the snapshot.
 
 ### list-backups action: _on_list_backups_action
 
@@ -366,16 +367,16 @@ prerequisites check
 
 
 5. restore snapshot:
-* synchronous operation: POST /_snapshot/repo/id/_restore?wait_for_completion=true
-* restore payload:
-> * exclude system indices: "*,-SYSTEM_INDICES..."
-> * do not include cluster global state
+> * synchronous operation: POST /_snapshot/repo/id/_restore?wait_for_completion=true
+> * restore payload:
+> > * exclude system indices: "*,-SYSTEM_INDICES..."
+> > * do not include cluster global state
 6. post-restore sanity check:
-* queries _cat/recovery?format=json which reflects in-progress shard recoveries 
-* filters to snapshot recoveries for the repository and snapshot
-* considers indices restored when restore is complete
-* returns expected_indices - restored_indices as “non restored”
+> * queries _cat/recovery?format=json which reflects in-progress shard recoveries 
+> * filters to snapshot recoveries for the repository and snapshot
+> * considers indices restored when restore is complete
+> * returns expected_indices - restored_indices as “non restored”
 7. if all restored:
-* run health apply (wait_for_green_first=True)
-* report success or success_with_warning if not GREEN within 30s
+> * run health apply (wait_for_green_first=True)
+> * report success or success_with_warning if not GREEN within 30s
 8. clear status: RestoreInProgress
