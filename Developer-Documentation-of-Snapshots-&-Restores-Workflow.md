@@ -58,7 +58,7 @@ Many operations are retried 3 times with fixed 3 seconds delay:
 
 ## S3 Custom CA Handling
 
-S3 supports an optional **tls_ca_chain**. The charm stores this chain in **<opensearch cert path>/cacerts.p12**. The base alias is named as  **s3-snapshots-gateway**.
+S3 supports an optional **tls_ca_chain**. The charm stores this chain in **opensearch cert path/cacerts.p12**. The base alias is named as  **s3-snapshots-gateway**.
 
 **Rules:**
 
@@ -141,7 +141,7 @@ The ensure_repository() method:
 * creates/updates the repository using create_repository but does not verify.
 * finally checks if the repository exists via is_repository_created(...)
 
-If ensure_repository() fails, it raises OpenSearchHttpError. Then the leader sets App to Blocked with BackupMisconfiguration.format(<type>, "<type> integrator") status, then it **defers** the event and returns.
+If ensure_repository() fails, it raises OpenSearchHttpError. Then the leader sets App to Blocked with BackupMisconfiguration.format(storage type, "integrator") status, then it **defers** the event and returns.
 
 ### **g. Verification of backup credentials for the cluster**
 After **ensure_repository()** method succeeds, the **verify_backup_credentials** custom event is emitted. This event checks if all the nodes stored the latest credentials by checking the hashes. If the condition is met then it runs the **verify_repository()** method which lists the snapshots for the given repository.
@@ -164,7 +164,7 @@ For all relations under peer-cluster-orchestrator:
 Note: If any node does not have the latest credentials, "credentials_saved" flag will be different and this will block verify_repository operation in the main orchestrator.
 
 **3. Verify repository**
-Once all units confirm the same hash, call **snapshots_manager.verify_repository(type)** method which is implemented as listing snapshots: **GET /_snapshot/<repo>/_all**.
+Once all units confirm the same hash, call **snapshots_manager.verify_repository(type)** method which is implemented as listing snapshots: **GET /_snapshot/repo/_all**.
 If verification fails, set the app to Blocked with BackupMisconfiguration(...) status and defer the event. Otherwise, clear the BackupMisconfiguration(...) status.
 
 ### **g. Refresh Peer Cluster Provider Relation Data**
@@ -295,7 +295,7 @@ prerequisites check
 3. create_snapshot(type):
 * snapshot ID = datetime.now().strftime(OPENSEARCH_BACKUP_ID_FORMAT).lower()
 * exclude system indices: "*,-SYSTEM_INDICES..."
-* async snapshot operation: PUT /_snapshot/<repo>/<id>?wait_for_completion=false
+* async snapshot operation: PUT /_snapshot/repo/id?wait_for_completion=false
 * Include cluster level metadata: include_global_state=True
 
 
@@ -314,7 +314,7 @@ prerequisites check
 1. prerequisites check
 2. output must be json or table
 3. list_snapshots(type):
-> * GET /_snapshot/<repo>/_all
+> * GET /_snapshot/repo/_all
 > * output sorted by snapshot id descending
 4. results returned in requested format
 
@@ -329,12 +329,12 @@ prerequisites check
 > * determines open indices by:
 > > * fetching current cluster indices via ClusterState.indices(...)
 > > * filtering to indices in snapshot, not SYSTEM_INDICES, and currently open
-> * close the indices: POST /<index1,index2,...>/_close
+> * close the indices: POST /index1,index2,.../_close
 > * action fails if some indices could not be closed
 
 
 5. restore snapshot:
-* synchronous operation: POST /_snapshot/<repo>/<id>/_restore?wait_for_completion=true
+* synchronous operation: POST /_snapshot/repo/id/_restore?wait_for_completion=true
 * restore payload:
 > * exclude system indices: "*,-SYSTEM_INDICES..."
 > * do not include cluster global state
