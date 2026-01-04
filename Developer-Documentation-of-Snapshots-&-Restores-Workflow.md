@@ -147,6 +147,7 @@ The ensure_repository() method:
 If ensure_repository() fails, it raises OpenSearchHttpError. Then the leader sets App to Blocked with BackupMisconfiguration.format(storage type, "integrator") status, then it **defers** the event and returns.
 
 ### **g. Verification of backup credentials for the cluster**
+
 After **ensure_repository()** method succeeds, the **verify_backup_credentials** custom event is emitted. This event checks if all the nodes stored the latest credentials by checking the hashes. If the condition is met then it runs the **verify_repository()** method which lists the snapshots for the given repository.
 
 **_on_verify_backup_credentials(event)**
@@ -154,23 +155,28 @@ After **ensure_repository()** method succeeds, the **verify_backup_credentials**
 This event runs on the main orchestrator leader after it ensured the repository.
 
 **1. Build credential hash**
+
 Builds a dict of the currently active backend credentials and hashes it:
 * hash_credentials(json.dumps(sort_keys=True)) -> sha1
 
 **2.  Ensure all peer-cluster units applied credentials**
 
 For all relations under peer-cluster-orchestrator:
+
 * iterate all remote units
 * compare their unit databag key credentials_saved
 * if any mismatch,  defer the event and return
 
-Note: If any node does not have the latest credentials, "credentials_saved" flag will be different and this will block verify_repository operation in the main orchestrator.
+**Note:** If any node does not have the latest credentials, "credentials_saved" flag will be different and this will block verify_repository operation in the main orchestrator.
 
 **3. Verify repository**
+
 Once all units confirm the same hash, call **snapshots_manager.verify_repository(type)** method which is implemented as listing snapshots: **GET /_snapshot/repo/_all**.
+
 If verification fails, set the app to Blocked with BackupMisconfiguration(...) status and defer the event. Otherwise, clear the BackupMisconfiguration(...) status.
 
 ### **g. Refresh Peer Cluster Provider Relation Data**
+
 After ensure_repository() is succeeded, peer cluster relation change is triggered and this updates data on the consumer side by broadcasting to all related clusters.
 
 ## 2. Backup Credential Gone Flow (Main Orchestrator / Simple Deployments)
@@ -185,16 +191,20 @@ Triggered by:
 Clears BackupRelShouldNotExist, BackupRelDataIncomplete and BackupMisconfiguration(...) statuses.
 
 ### **b.  Cleanup keystore and repository**
+
 Calls snapshots_manager.cleanup(type, keystore_entries, remove_repository=True) method to clean the stored keystore credentials and remove repository.
 The cleanup method does:
 * remove keystore entries via cleanup_keystore() with retries.
 * delete repository (only for leader) and ignore repository_missing_exception if repository is not available during cleanup.
+
 If cleanup fails, the leader sets BackupCredentialCleanupFailed and **defer** the event.
 
 ### **c.  Cleanup S3 CA (if stored)**
+
 If S3 and S3 CA is stored, remove CA from **cacerts.p12**.
 
 ### **d. Reload keystore and refresh relation data**
+
 After cleanup of the credentials, perform a hot reload using **self.charm.opensearch_keystore_events.reload_event.emit()**. Then, trigger a peer_cluster relation changed event by calling peer_cluster_provider.refresh_relation_data(...).
 
 
@@ -207,31 +217,39 @@ After cleanup of the credentials, perform a hot reload using **self.charm.opense
 This event only runs on the requirer part of OpensearchPeerCluster.
 
 ### **a. Ensure deployment type**
+
 It checks if deployment description exists, if not defer event until getting a deployment description.
 
 ### **b. Read orchestrator payload**
+
 The main orchestrator broadcasts credentials over peer-clusters; consumers parse the broadcast payload. Hence, when _on_peer_clusters_relation_changed is emitted, the backup credentials which are given below are retrieved by parsing the PeerCluster relation databag.
+
 * S3 dict: access_key, secret_key, optional s3_tls_ca_chain
 * Azure dict: storage_account, secret_key
 * GCS dict: secret_key
 
 ### **c. Conflict handling**
+
 If more than one credential of S3/Azure/GCS is present in the payload, an error is logged and **nothing is done**.
 
 ### **d. Apply credentials + cleanup the other backend**
+
 If only S3 credentials are provided in the PeerCluster relation databag, the following operations are done in order:
+
 1. cleanup Azure  and GCS keystore entries
 2. write S3 keystore entries
 3. store optional S3 CA if provided
 4. reload keystore
 
 If Azure provided:
+
 1. cleanup S3 and GCS keystore entries
 2. remove S3 CA if peer payload does not include CA
 3. write Azure keystore entries
 4. reload the keystore
 
 If GCS provided:
+
 1. cleanup S3 and Azure keystore entries
 2. remove S3 CA if peer payload does not include CA
 3. write GCS keystore entries
@@ -243,6 +261,7 @@ Call **set_credentials_saved()** method by setting the "**credentials_saved**" f
 
 ### **e. No creds in payload**
 If none of S3, Azure or GCS credentials are provided:
+
 * cleanup both S3 and Azure keystore keys
 * remove S3 CA if stored
 * reload keystorecall set_credentials_saved method by removing the "credentials_saved" flag from the PeerCluster relation databag.
@@ -266,6 +285,7 @@ All actions are **leader-only** and run through shared pre-checks.
 ### Shared pre-checks:_action_missing_pre_requisites(report_running_operations=True)
 
 Fails early if:
+
 * not leader -> must run on leader
 * deployment not ready
 * upgrade in progress
@@ -275,22 +295,29 @@ Fails early if:
 
 
 Repository readiness gate:
+
 * If backend is NOT a peer-cluster type, it requires:
+
 > * get_storage_config() is not None
 > * repository created (is_repository_created())
+
 * Cluster safety gate (if report_running_operations=True):
+
 > * health must not be:
+
 > > * RED
 > > * YELLOW_TEMP (relocating/initializing)
 > > * UNKNOWN
 
 
 > * must not have snapshot or restore already in progress:
+
 > > * is_snapshot_in_progress() uses _snapshot/_status
 > > * is_restore_in_progress() uses _cat/recovery filtering type=snapshot and stage=open
 
 
 ### create-backup action: _on_create_backup_action
+
 **Flow:**
 prerequisites check
 1. set status: BackupInProgress
@@ -310,9 +337,10 @@ prerequisites check
 6. clear status: BackupInProgress
 
 
-**Notes: **Snapshot creation is async (wait_for_completion=false). By this way, OpenSearch returns quickly with "accepted": true. The snapshot creation continues in the background and the code performs sanity checks by getting the get_snapshot() method which checks the existence of the snapshot.
+**Notes: The Snapshot creation is async (wait_for_completion=false). By this way, OpenSearch returns quickly with "accepted": true. The snapshot creation continues in the background and the code performs sanity checks by getting the get_snapshot() method which checks the existence of the snapshot.
 
 ### list-backups action: _on_list_backups_action
+
 **Flow:**
 1. prerequisites check
 2. output must be json or table
@@ -322,6 +350,7 @@ prerequisites check
 4. results returned in requested format
 
 ### restore action: _on_restore_action
+
 **Flow:**
 1. prerequisites check
 2. set status: RestoreInProgress
