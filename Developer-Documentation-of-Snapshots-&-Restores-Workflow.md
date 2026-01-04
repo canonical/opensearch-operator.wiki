@@ -27,7 +27,7 @@ Reads peer-cluster payload from **opensearch_peer_cm.rel_data(peek_secrets=True)
 * if credentials contain azure -> AZURE_PCLUSTER
 * if credentials contain gcs -> GCS_PCLUSTER
 
-**get_storage_config(forced_storage_type=None)**
+**get_storage_config**
 
 Returns an ObjectStorageConfig for the resolved type:
 * S3: via** s3_requirer.get_s3_connection_info()** -> S3RelData.from_relation(...)
