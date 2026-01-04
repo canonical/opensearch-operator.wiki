@@ -10,7 +10,9 @@ The active storage backend is represented by ObjectStorageType:
 * Peer-cluster propagated (non-main orchestrator apps): s3-pcluster, azure-pcluster, gcs-pcluster
 * Error state: conflict (more than one integrator attached)
 ## Storage Configuration Resolution
-get_storage_type() determines the “active backend” at runtime. 
+
+get_storage_type() determines the “active backend” at runtime.
+
 **Main orchestrator / simple deployment**
 * checks relations: S3, Azure, GCS
 * if none exist: None
