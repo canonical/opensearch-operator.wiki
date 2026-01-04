@@ -206,7 +206,7 @@ This event only runs on the requirer part of OpensearchPeerCluster.
 ### **a. Ensure deployment type**
 It checks if deployment description exists, if not defer event until getting a deployment description.
 
-### **b. Read orchestrator payload **
+### **b. Read orchestrator payload**
 The main orchestrator broadcasts credentials over peer-clusters; consumers parse the broadcast payload. Hence, when _on_peer_clusters_relation_changed is emitted, the backup credentials which are given below are retrieved by parsing the PeerCluster relation databag.
 * S3 dict: access_key, secret_key, optional s3_tls_ca_chain
 * Azure dict: storage_account, secret_key
