@@ -35,7 +35,7 @@ Returns an ObjectStorageConfig for the resolved type:
 * GCS: via **gcs_requirer.get_gcs_storage_connection_info()** -> GCSRelData.from_relation(...)
 
 For S3/AZURE/GCS PCLUSTER types:
-It returns the **credentials.<backend>** as plaintext which is embedded in peer-cluster relation payload.
+It returns the **credentials.backend** as plaintext which is embedded in peer-cluster relation payload.
 
 ## Repository Names
 
