@@ -11,7 +11,7 @@ The active storage backend is represented by ObjectStorageType:
 * Error state: conflict (more than one integrator attached)
 ## Storage Configuration Resolution
 
-get_storage_type() determines the “active backend” at runtime.
+`get_storage_type()` determines the “active backend” at runtime.
 
 **Main orchestrator / simple deployment**
 * checks relations: S3, Azure, GCS
@@ -30,9 +30,9 @@ Reads peer-cluster payload from **opensearch_peer_cm.rel_data(peek_secrets=True)
 **get_storage_config**
 
 Returns an ObjectStorageConfig for the resolved type:
-* S3: via **s3_requirer.get_s3_connection_info()** -> S3RelData.from_relation(...)
-* AZURE: via **azure_requirer.get_azure_storage_connection_info()** -> AzureRelData.from_relation(...)
-* GCS: via **gcs_requirer.get_gcs_storage_connection_info()** -> GCSRelData.from_relation(...)
+* S3: via `s3_requirer.get_s3_connection_info()` -> S3RelData.from_relation(...)
+* AZURE: via `azure_requirer.get_azure_storage_connection_info()` -> AzureRelData.from_relation(...)
+* GCS: via `gcs_requirer.get_gcs_storage_connection_info()` -> GCSRelData.from_relation(...)
 
 For S3/AZURE/GCS PCLUSTER types:
 It returns the **credentials.backend** as plaintext which is embedded in peer-cluster relation payload.
@@ -92,7 +92,6 @@ Implements all the necessary methods regarding the backup/restore process.
 
 ## 1. Backup Credential Change Flow (Main Orchestrator / Simple Deployments)
 
-
 **_on_backup_credentials_changed(event)**
 
 It only runs on the main orchestrator. Triggered by  s3_requirer.on.credentials_changed or azure_requirer.on.storage_connection_info_changed or gcs_requirer.on.storage_connection_info_changed. 
@@ -135,21 +134,21 @@ If verification fails, the unit leader sets App to Blocked with the **BackupCred
 **GCS:**
 * writes service_account_json in a file and provide the file path to create **gcs.client.default.secret_key** in the keystore.
 
-After updating the keystore, a hot reload is required to make the latest changes take effect. Hence, **self.charm.opensearch_keystore_events.reload_event.emit()** is called.
+After updating the keystore, a hot reload is required to make the latest changes take effect. Hence, `self.charm.opensearch_keystore_events.reload_event.emit()` is called.
 
 ### **f. Ensure repository (leader only)**
 
 The leader unit calls **snapshots_manager.ensure_repository(type, config)**.
-The ensure_repository() method:
+The `ensure_repository()` method:
 * is only valid for direct types S3/AZURE/GCS.
 * creates/updates the repository using create_repository but does not verify.
 * finally checks if the repository exists via is_repository_created(...)
 
-If ensure_repository() fails, it raises OpenSearchHttpError. Then the leader sets App to Blocked with BackupMisconfiguration.format(storage type, "integrator") status, then it **defers** the event and returns.
+If `ensure_repository()` fails, it raises OpenSearchHttpError. Then the leader sets App to Blocked with BackupMisconfiguration.format(storage type, "integrator") status, then it **defers** the event and returns.
 
 ### **g. Verification of backup credentials for the cluster**
 
-After **ensure_repository()** method succeeds, the **verify_backup_credentials** custom event is emitted. This event checks if all the nodes stored the latest credentials by checking the hashes. If the condition is met then it runs the **verify_repository()** method which lists the snapshots for the given repository.
+After `ensure_repository()` method succeeds, the **verify_backup_credentials** custom event is emitted. This event checks if all the nodes stored the latest credentials by checking the hashes. If the condition is met then it runs the `verify_repository()` method which lists the snapshots for the given repository.
 
 **_on_verify_backup_credentials(event)**
 
@@ -178,7 +177,7 @@ If verification fails, set the app to Blocked with BackupMisconfiguration(...) s
 
 ### **g. Refresh Peer Cluster Provider Relation Data**
 
-After ensure_repository() is succeeded, peer cluster relation change is triggered and this updates data on the consumer side by broadcasting to all related clusters.
+After `ensure_repository()` is succeeded, peer cluster relation change is triggered and this updates data on the consumer side by broadcasting to all related clusters.
 
 ## 2. Backup Credential Gone Flow (Main Orchestrator / Simple Deployments)
 
@@ -195,7 +194,7 @@ Clears BackupRelShouldNotExist, BackupRelDataIncomplete and BackupMisconfigurati
 
 Calls snapshots_manager.cleanup(type, keystore_entries, remove_repository=True) method to clean the stored keystore credentials and remove repository.
 The cleanup method does:
-* remove keystore entries via cleanup_keystore() with retries.
+* remove keystore entries via `cleanup_keystore()` with retries.
 * delete repository (only for leader) and ignore repository_missing_exception if repository is not available during cleanup.
 
 If cleanup fails, the leader sets BackupCredentialCleanupFailed and **defer** the event.
@@ -206,7 +205,7 @@ If S3 and S3 CA is stored, remove CA from **cacerts.p12**.
 
 ### **d. Reload keystore and refresh relation data**
 
-After cleanup of the credentials, perform a hot reload using **self.charm.opensearch_keystore_events.reload_event.emit()**. Then, trigger a peer_cluster relation changed event by calling peer_cluster_provider.refresh_relation_data(...).
+After cleanup of the credentials, perform a hot reload using `self.charm.opensearch_keystore_events.reload_event.emit()`. Then, trigger a peer_cluster relation changed event by calling peer_cluster_provider.refresh_relation_data(...).
 
 
 ## 3. Peer-Cluster Credential Propagation Flow (Large Deployments)
@@ -256,7 +255,7 @@ If GCS provided:
 3. write GCS keystore entries
 4. reload keystore
 
-Call **set_credentials_saved()** method by setting the "**credentials_saved**" flag storing the hash of the latest credentials dict in the PeerCluster relation databag.
+Call `set_credentials_saved()` method by setting the "**credentials_saved**" flag storing the hash of the latest credentials dict in the PeerCluster relation databag.
 
 **Note:** It is observed that keystore.reload operation is enough for CA changes to take effect, although there is no hot reload mechanism mentioned for Java truststore in the upstream documentation.
 
@@ -299,8 +298,8 @@ Repository readiness gate:
 
 * If backend is NOT a peer-cluster type, it requires:
 
-> * get_storage_config() is not None
-> * repository created (is_repository_created())
+> * `get_storage_config()` is not None
+> * repository created (`is_repository_created()`)
 
 * Cluster safety gate (if report_running_operations=True):
 
@@ -313,8 +312,8 @@ Repository readiness gate:
 
 > * must not have snapshot or restore already in progress:
 
-> > * is_snapshot_in_progress() uses _snapshot/_status
-> > * is_restore_in_progress() uses _cat/recovery filtering type=snapshot and stage=open
+> > * `is_snapshot_in_progress()` uses _snapshot/_status
+> > * `is_restore_in_progress()` uses _cat/recovery filtering type=snapshot and stage=open
 
 
 ### create-backup action: _on_create_backup_action
@@ -338,7 +337,7 @@ prerequisites check
 6. clear status: BackupInProgress
 
 
-**Note:** The Snapshot creation is async (wait_for_completion=false). By this way, OpenSearch returns quickly with "accepted": true. The snapshot creation continues in the background and the code performs sanity checks by getting the get_snapshot() method which checks the existence of the snapshot.
+**Note:** The Snapshot creation is async (wait_for_completion=false). By this way, OpenSearch returns quickly with "accepted": true. The snapshot creation continues in the background and the code performs sanity checks by getting the `get_snapshot()` method which checks the existence of the snapshot.
 
 ### list-backups action: _on_list_backups_action
 
