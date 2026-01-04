@@ -127,10 +127,13 @@ If verification fails, the unit leader sets App to Blocked with the **BackupCred
 * optional CA chain: 
 > * if CA is provided and differs from the existing one, store/rotate CA in cacerts.p12.
 > * if CA is not provided, remove stored S3 CA (if any)
+
 **Azure:**
 * writes **azure.client.default.account** and **azure.client.default.key** to the keystore.
+
 **GCS:**
 * writes service_account_json in a file and provide the file path to create **gcs.client.default.secret_key** in the keystore.
+
 After updating the keystore, a hot reload is required to make the latest changes take effect. Hence, **self.charm.opensearch_keystore_events.reload_event.emit()** is called.
 
 ### **f. Ensure repository (leader only)**
