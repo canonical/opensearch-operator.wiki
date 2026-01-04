@@ -92,6 +92,9 @@ Implements all the necessary methods regarding the backup/restore process.
 
 ## 1. Backup Credential Change Flow (Main Orchestrator / Simple Deployments)
 
+<img width="1564" height="2176" alt="image" src="https://github.com/user-attachments/assets/dd0b6352-2ec3-4222-b362-38287cce0f17" />
+
+
 **_on_backup_credentials_changed(event)**
 
 It only runs on the main orchestrator. Triggered by  s3_requirer.on.credentials_changed or azure_requirer.on.storage_connection_info_changed or gcs_requirer.on.storage_connection_info_changed. 
@@ -150,6 +153,8 @@ If `ensure_repository()` fails, it raises OpenSearchHttpError. Then the leader s
 
 After `ensure_repository()` method succeeds, the **verify_backup_credentials** custom event is emitted. This event checks if all the nodes stored the latest credentials by checking the hashes. If the condition is met then it runs the `verify_repository()` method which lists the snapshots for the given repository.
 
+<img width="1329" height="1584" alt="image" src="https://github.com/user-attachments/assets/d7087d8f-76c7-4e93-9026-dcc49f8ed052" />
+
 **_on_verify_backup_credentials(event)**
 
 This event runs on the main orchestrator leader after it ensured the repository.
@@ -181,6 +186,7 @@ After `ensure_repository()` is succeeded, peer cluster relation change is trigge
 
 ## 2. Backup Credential Gone Flow (Main Orchestrator / Simple Deployments)
 
+<img width="1480" height="1493" alt="image" src="https://github.com/user-attachments/assets/8dbe9814-d997-42d5-bbd2-d157ffd04a96" />
 
 **_on_backup_credentials_gone(event)**
 Triggered by:
@@ -210,6 +216,7 @@ After cleanup of the credentials, perform a hot reload using `self.charm.opensea
 
 ## 3. Peer-Cluster Credential Propagation Flow (Large Deployments)
 
+<img width="1511" height="2802" alt="image" src="https://github.com/user-attachments/assets/4a6a02a0-3c0b-4949-9ea7-3ba1785e8c1e" />
 
 
 **_on_peer_clusters_relation_changed_for_snapshots(event)**
@@ -268,6 +275,9 @@ If none of S3, Azure or GCS credentials are provided:
 
 ## 4. Peer-Cluster Relation Gone Flow (Large Deployments)
 
+<img width="1467" height="1420" alt="image" src="https://github.com/user-attachments/assets/cacd8d40-4e40-4b0c-9e35-f53a33eb23ec" />
+
+
 **_on_peer_clusters_relation_departed_for_snapshots(event)**
 
 
@@ -281,6 +291,9 @@ If the relation to the orchestrator is gone:
 ## 5. Action Workflows
 
 All actions are **leader-only** and run through shared pre-checks.
+
+<img width="1583" height="3207" alt="image" src="https://github.com/user-attachments/assets/297652fe-af28-48a4-91af-7ad094a6ddb1" />
+
 
 ### Shared pre-checks:_action_missing_pre_requisites(report_running_operations=True)
 
