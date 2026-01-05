@@ -292,7 +292,8 @@ If the relation to the orchestrator is gone:
 
 All actions are **leader-only** and run through shared pre-checks.
 
-<img width="1583" height="3207" alt="image" src="https://github.com/user-attachments/assets/297652fe-af28-48a4-91af-7ad094a6ddb1" />
+<img width="1590" height="3207" alt="image" src="https://github.com/user-attachments/assets/3852f54c-678f-4c89-8cc4-c69dbf3f2cf2" />
+
 
 
 ### Shared pre-checks:_action_missing_pre_requisites(report_running_operations=True)
