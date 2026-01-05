@@ -332,10 +332,10 @@ Repository readiness gate:
 ### create-backup action: _on_create_backup_action
 
 **Flow:**
-prerequisites check
-1. set status: BackupInProgress
-2. determine backend type
-3. create_snapshot(type):
+1. prerequisites check
+2. set status: BackupInProgress
+3. determine backend type
+4. create_snapshot(type):
 > * snapshot ID = datetime.now().strftime(OPENSEARCH_BACKUP_ID_FORMAT).lower()
 > * exclude system indices: "*,-SYSTEM_INDICES..."
 > * async snapshot operation: PUT /_snapshot/repo/id?wait_for_completion=false
@@ -343,8 +343,8 @@ prerequisites check
 
 
 5. sanity check:
-* fetch snapshot via get_snapshot(type, snapshot_id)
-* report state in action results
+> * fetch snapshot via get_snapshot(type, snapshot_id)
+> * report state in action results
 
 
 6. clear status: BackupInProgress
