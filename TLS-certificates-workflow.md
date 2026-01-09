@@ -1,8 +1,8 @@
-# OpenSearch TLS Management Process
+## OpenSearch TLS Management Process
 
 In the OpenSearch charm, **TLS configuration is mandatory.** If certificates are not configured, the charm will enter a **blocked state** and will not start. To optimize deployment time, the TLS configuration process runs **in parallel** with the standard charm initialization.
 
-## Key Concepts
+### Key Concepts
 
 To manage the security of the cluster, the charm handles three specific types of certificates. These are persisted using **Juju secrets** (as JSON structures containing the certificate, private key, CSRs, passwords, and subjects) to ensure data survives unit restarts or upgrades.
 
