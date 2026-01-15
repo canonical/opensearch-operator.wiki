@@ -1,4 +1,4 @@
-### Welcome to the opensearch-operator wiki!
+### Welcome to the opensearch-operator developer wiki!
 
 **Note:** This wiki serves as an internal developer documentation, destined for contributors to the `opensearch-operator` charm. 
 It dives into and attempts to document the inner workings and internal workflows of the charm.
