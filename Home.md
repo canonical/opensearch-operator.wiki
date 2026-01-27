@@ -4,3 +4,7 @@
 It dives into and attempts to document the inner workings and internal workflows of the charm.
  
 For users of the opensearch operator, please refer to the operator's [official documentation](https://canonical-charmed-opensearch.readthedocs-hosted.com/2/).
+
+
+## OpenSearch Start Process Diagram
+<img width="2714" height="3137" alt="image" src="https://github.com/user-attachments/assets/6415a192-2e86-438b-9e33-9faf8ee98b34" />
